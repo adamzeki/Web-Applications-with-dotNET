@@ -1,0 +1,37 @@
+table#mult-table{
+    border-collapse:collapse;
+    margin: 12px;
+    font: Arial;
+}
+
+table#mult-table th{
+    font-weight: bold;
+    background-color: #063daa;
+    color: #ffffff;
+}
+
+table#mult-table td, table#mult-table th{
+    border: 1px #726f6f solid;
+    text-align: center;
+    padding: 5px;
+    margin: 0px;
+}
+
+table#mult-table td.k0{
+    font-weight: 300;
+    background-color: rgba(135, 234, 125, 0.7)
+}
+
+table#mult-table td.k1{
+    font-weight: 400;
+    background-color: rgba(160, 190, 225, 0.7);
+}
+
+table#mult-table td.k2{
+    font-weight: 500;
+    background-color: rgba(255, 242, 242, 0.7);
+}
+
+table#mult-table tr:hover{
+    background-color: rgba(167, 160, 160, 0.769);
+}
