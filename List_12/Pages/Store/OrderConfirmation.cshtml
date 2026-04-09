@@ -1,0 +1,41 @@
+﻿@page
+@model List_12.Pages.Store.OrderConfirmationModel
+@{
+    ViewData["Title"] = "Order Confirmed";
+}
+
+<div class="text-center py-5">
+    <h1 class="display-4 text-success">Order Confirmed!</h1>
+    <p class="lead">Thank you for your purchase.</p>
+    <hr class="my-4">
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                Order Summary
+            </div>
+            <div class="card-body">
+                <h5 class="card-title">Delivery Details</h5>
+                <p class="card-text">
+                    <strong>Name:</strong> @Model.OrderDetails.FirstName @Model.OrderDetails.LastName<br />
+                    <strong>Address:</strong> @Model.OrderDetails.Address, @Model.OrderDetails.ZipCode @Model.OrderDetails.City
+                </p>
+                <hr />
+                <h5 class="card-title">Payment</h5>
+                <p class="card-text">
+                    <strong>Method:</strong> @Model.OrderDetails.PaymentMethod<br />
+                    <strong>Total Paid:</strong> @Model.TotalPaid
+                </p>
+            </div>
+            <div class="card-footer text-muted text-center">
+                Check your email for further details.
+            </div>
+        </div>
+
+        <div class="mt-4 text-center">
+            <a asp-page="Index" class="btn btn-secondary">Back to Store</a>
+        </div>
+    </div>
+</div>

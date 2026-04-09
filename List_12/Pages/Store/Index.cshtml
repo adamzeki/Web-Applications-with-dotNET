@@ -1,0 +1,144 @@
+﻿@page
+@model List_12.Pages.Store.IndexModel
+@using Microsoft.AspNetCore.Authorization
+@inject IAuthorizationService AuthorizationService
+
+@{
+    ViewData["Title"] = "Store";
+    var isAdmin = (await AuthorizationService.AuthorizeAsync(User, "AdminOnly")).Succeeded;
+}
+
+<h1>Store view</h1>
+
+<form method="get">
+    <label for="id" class="form-label">Choose the category:</label>
+    <select name="id" id="id" class="form-select" onchange="this.form.submit()">
+        <option value="">All categories</option>
+        @foreach (var cat in Model.Categories)
+        {
+            if (Model.SelectedCategoryId == cat.Id)
+            {
+                <option value="@cat.Id" selected="selected">@cat.Name</option>
+            }
+            else
+            {
+                <option value="@cat.Id">@cat.Name</option>
+            }
+        }
+    </select>
+</form>
+
+<hr />
+
+@if (!Model.Articles.Any())
+{
+    <p>No articles in this category</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <th>Name</th>
+            <th>Price</th>
+            <th>Image</th>
+        </thead>
+        <tbody id="articles-table-body">
+            @foreach (var item in Model.Articles)
+            {
+                <tr>
+                    <td>@Html.DisplayFor(modelItem => item.Name)</td>
+                    <td>@Html.DisplayFor(modelItem => item.Price)</td>
+                    <td><img src="@item.ImagePath" alt="@item.Name" style="max-width: 100px; height: auto;" /></td>
+                    @if (!isAdmin)
+                    {
+                        <td>
+                            <form method="post" asp-page-handler="AddToCart">
+                                <input type="hidden" name="articleId" value="@item.Id" />
+                                @if (Model.SelectedCategoryId != null)
+                                {
+                                    <input type="hidden" name="id" value="@Model.SelectedCategoryId" />
+                                }
+                                <button type="submit" class="btn btn-success btn-sm">Add to cart</button>
+                            </form>
+                        </td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <div class="text-center mt-3">
+        <button id="load-more-btn" class="btn btn-primary" onclick="loadMoreArticles()">
+            Show Next
+        </button>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        let currentSkip = @Model.PageSize;
+        const pageSize = @Model.PageSize;
+        const categoryId = '@Model.SelectedCategoryId';
+        const isAdmin = @Json.Serialize(isAdmin);
+
+        async function loadMoreArticles() {
+            let url = `/api/article/lazy?skip=${currentSkip}&take=${pageSize}`;
+            if (categoryId) {
+                url += `&categoryId=${categoryId}`;
+            }
+
+            try {
+                const response = await fetch(url);
+                const articles = await response.json();
+
+                if (articles.length === 0) {
+                    document.getElementById('load-more-btn').style.display = 'none';
+                    return;
+                }
+
+                const tbody = document.getElementById('articles-table-body');
+
+                articles.forEach(article => {
+                    const tr = document.createElement('tr');
+
+                    let actionHtml = '';
+                    if (!isAdmin) {
+                        const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+                        const catInput = categoryId ? `<input type="hidden" name="id" value="${categoryId}" />` : '';
+
+                        actionHtml = `
+                            <td>
+                                <form method="post" action="?handler=AddToCart">
+                                    <input type="hidden" name="articleId" value="${article.id}" />
+                                    ${catInput}
+                                    <button type="submit" class="btn btn-success btn-sm">Add to cart</button>
+                                    <input name="__RequestVerificationToken" type="hidden" value="${token}" />
+                                </form>
+                            </td>`;
+                    }
+
+                    let actionCell = !isAdmin ? actionHtml : '';
+
+                    tr.innerHTML = `
+                        <td>${article.name}</td>
+                        <td>${article.price.toFixed(2)}</td>
+                        <td>
+                            <img src="${article.imagePath}" alt="${article.name}" style="max-width: 100px; height: auto;" />
+                        </td>
+                        ${actionCell}
+                    `;
+                    tbody.appendChild(tr);
+                });
+
+                currentSkip += pageSize;
+
+                if (articles.length < pageSize) {
+                    document.getElementById('load-more-btn').style.display = 'none';
+                }
+
+            } catch (error) {
+                console.error("Error:", error);
+            }
+        }
+    </script>
+}
