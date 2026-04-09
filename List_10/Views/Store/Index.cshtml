@@ -1,0 +1,64 @@
+﻿@model List_10.Models.StoreViewModel
+
+@{
+    ViewData["Title"] = "Store";
+}
+
+<h1>Store view</h1>
+
+<form asp-action="Index" method="get">
+    <label for="id" class="form-label">Choose the category:</label>
+    <select name="id" id="id" class="form-select" onchange="this.form.submit()">
+        <option value="">All categories</option>
+        @foreach (var cat in Model.Categories)
+        {
+            if (Model.SelectedCategoryId == cat.Id)
+            {
+                <option value="@cat.Id" selected="selected">@cat.Name</option>
+            }
+            else
+            {
+                <option value="@cat.Id">@cat.Name</option>
+            }
+        }
+    </select>
+</form>
+
+@if (!Model.Articles.Any())
+{
+    <p>No articles in this category</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>
+                    Name
+                </th>
+                <th>
+                    Price
+                </th>
+                <th>
+                    Image
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Articles)
+            {
+                <tr>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.Name)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.Price)
+                    </td>
+                    <td>
+                        <img src="@item.ImagePath" alt="@item.Name" style="max-width: 100px; height: auto;" />
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
