@@ -1,0 +1,11 @@
+﻿@{
+    ViewData["Title"] = "Solution";
+}
+
+<h1>Solution</h1>
+
+<h2>Equation: @ViewData["Equation"]</h2>
+
+<div class="@ViewData["CssClass"]">
+    @Html.Raw(ViewData["Result"])
+</div>
