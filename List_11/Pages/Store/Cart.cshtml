@@ -1,0 +1,66 @@
+﻿@page
+@model List_11.Pages.Store.CartModel
+
+@{
+    ViewData["Title"] = "Shopping Cart";
+}
+
+<h1>Your Shopping Cart</h1>
+
+@if (!Model.CartItems.Any())
+{
+    <div class="alert alert-info">
+        Your cart is empty. <a asp-page="Index">Go back to store</a>.
+    </div>
+}
+else
+{
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>Article</th>
+                <th>Price (Unit)</th>
+                <th>Quantity</th>
+                <th>Subtotal</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.CartItems)
+            {
+                <tr>
+                    <td>
+                        <img src="@item.Article.ImagePath" alt="@item.Article.Name" style="max-width: 50px; margin-right: 10px;" />
+                        @item.Article.Name
+                    </td>
+                    <td>
+                        @item.Article.Price.ToString("C")
+                    </td>
+                    <td class="align-middle">
+                        @item.Quantity
+                    </td>
+                    <td>
+                        @item.TotalPrice.ToString("C")
+                    </td>
+                    <td>
+                        <div class="btn-group" role="group">
+                            <a asp-page-handler="Decrease" asp-route-id="@item.Article.Id" class="btn btn-danger btn-sm">-</a>
+                            <a asp-page-handler="Increase" asp-route-id="@item.Article.Id" class="btn btn-success btn-sm">+</a>
+                            <a asp-page-handler="Remove" asp-route-id="@item.Article.Id" class="btn btn-warning btn-sm">Remove</a>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="3" class="text-end"><strong>Total:</strong></td>
+                <td colspan="2"><strong>@Model.TotalValue.ToString("C")</strong></td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <div class="mt-3">
+        <a asp-page="Index" class="btn btn-secondary">Continue Shopping</a>
+    </div>
+}
